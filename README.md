@@ -24,9 +24,9 @@ The full write-up is in [`docs/PulmoGuard_RPM_Architecture.pdf`](docs/PulmoGuard
 | Part | Status |
 | --- | --- |
 | Clinical risk model + explainability (SHAP, LIME, PDP) | **Trained and evaluated on real data** (Exasens) |
-| Live monitoring demo and clinician dashboard | **Working** (`src/demo.py`, `app/dashboard.py`) |
+| Live monitoring demo, clinician dashboard and interactive website | **Working** (`src/demo.py`, `app/dashboard.py`, `app/web/index.html` + `analysis.html`) |
 | Acoustic model (MFCC + random forest, CNN + Grad-CAM), fusion | Code written and tested on synthetic data; needs the lung-sound datasets |
-| Vitals trend model | Designed; next step |
+| Vitals trend model | Designed; the website uses the published NEWS2 rules on simulated vitals in its place |
 
 ## Results (clinical model, Exasens data)
 
@@ -80,6 +80,55 @@ python src/explain.py binary demographics      # optional: regenerates the SHAP/
 streamlit run app/dashboard.py
 ```
 
+**4. Interactive website (no Python needed to view it).** Two linked pages in a hospital-style theme: a dashboard (`index.html`) and an analysis page (`analysis.html`).
+
+Open `app/web/index.html` in a browser, or serve it on localhost:
+
+```bash
+python -m http.server 8000 --directory app/web    # then open http://localhost:8000
+```
+
+The dashboard has four sections, each with its own colour (like hospital signs):
+- **Risk explorer (blue):** change age, sex and smoking on the patient wristband, see the risk and its SHAP explanation, drag the patient along the age curve, and compare "what if" cases.
+- **Ward monitoring (green):** a bedside-style monitor streaming simulated oxygen saturation, breathing rate, heart rate, blood pressure and temperature from the patient's home, scored with the NEWS2 early-warning rules. It has flare-up scenarios, sliders to set readings by hand, flashing alarms, and an alert log that explains each alert.
+- **Model check (purple):** move the alert threshold and watch sensitivity, specificity, the confusion matrix and the ROC point change. Compare the model against age alone, and click any test patient to load them.
+- **Data (grey):** the data audit and how the model was built.
+
+The orange **Open analysis** button opens `analysis.html` with the same patient and threshold (they are passed in the link, for example `analysis.html?age=72&sex=1&smoke=2&thr=50`). It has nine interactive analyses: a risk map for every age, sex and smoking combination; who is in the data; how each factor changes the prediction (SHAP, with LIME for comparison); choosing the alert threshold; the cost of missed patients against false alarms; precision and recall; calibration; the six-model comparison with and without SMOTE; and the saliva sensor experiment. Click a cell or a dot to load that patient. **Back to dashboard** returns with the patient kept.
+
+#### How to implement the website from scratch
+
+The pages are plain HTML, CSS and JavaScript with no frameworks. The trained model's numbers are written into the page, and the browser does the maths, so nothing runs on a server.
+
+1. **Set up Python** (see the top of this section) and install the requirements.
+2. **Train the model and write the results** that the pages read:
+   ```bash
+   python src/train_clinical.py binary demographics   # model comparison -> results/clinical_cv_demographics_binary.csv
+   python src/train_clinical.py binary saliva         # saliva cohorts   -> results/clinical_summary_*_binary.json
+   python src/explain.py binary demographics          # SHAP and LIME    -> results/explain_summary_demographics_binary.json
+   ```
+   The six-model comparison needs `xgboost`, `lightgbm` and `catboost` (`pip install -r requirements-full.txt`). Without them, only logistic regression, random forest and SVM are compared.
+3. **Build the pages:**
+   ```bash
+   python src/build_web_app.py
+   ```
+   This trains the logistic-regression model on age, sex and smoking (80% of patients, the same split as the paper), then:
+   - exports its coefficients, the 255 training patients used as the SHAP background, the 64 test patients with their predictions, the 319-patient cohort and the metrics, as JSON;
+   - reads the model comparison, the saliva results and the SHAP/LIME summary from `results/`;
+   - fills `app/web/template.html` and `app/web/analysis_template.html`, putting `theme.css` in place of `__THEME_CSS__` and the JSON in place of `__MODEL_JSON__`;
+   - writes `app/web/index.html` and `app/web/analysis.html`. Each is a single self-contained file.
+
+   It should print `CV AUC 0.934 +/- 0.002 | test AUC 0.915 | age alone 0.904`.
+4. **Open or serve the pages** as shown above. Keep `index.html` and `analysis.html` in the same folder so the button links work.
+
+**What runs in the browser:**
+- **Risk:** the logistic regression `p = 1 / (1 + e^-(b + sum of w_i * (x_i - mean_i) / sd_i))`, using the exported weights.
+- **SHAP:** exact Shapley values over the 3 features (all 8 feature subsets), averaged over the training background. They match the Python SHAP output.
+- **Alerts:** NEWS2 scoring (Royal College of Physicians, 2017), including Scale 2 for COPD patients with an 88–92% oxygen target. An alert opens when the level rises and closes only when the score falls back to 2 or less, so it does not flicker.
+- **Charts:** drawn as SVG by hand-written JavaScript.
+
+**To change the look**, edit `app/web/theme.css` (colours are CSS variables at the top), then run `python src/build_web_app.py` again. Edit the templates, not `index.html` or `analysis.html`, because those are overwritten on every build.
+
 **Full pipeline** (all experiments whose data is present): `python src/run_all.py`. For the lung-sound branch, install `requirements-full.txt` and add the datasets listed in `docs/PulmoGuard_RPM_Datasets.pdf` under `data/raw/`.
 
 ## Project structure
@@ -87,8 +136,15 @@ streamlit run app/dashboard.py
 ```
 pulmoguard/
 ├── app/dashboard.py            Streamlit clinician dashboard
+├── app/web/
+│   ├── index.html              interactive dashboard (built, open in any browser)
+│   ├── analysis.html           analysis page (built)
+│   ├── template.html           dashboard source
+│   ├── analysis_template.html  analysis page source
+│   └── theme.css               shared hospital theme
 ├── src/
 │   ├── demo.py                 live monitoring demo
+│   ├── build_web_app.py        builds the interactive website from the trained model
 │   ├── preprocess_clinical.py  data audit and patient cohorts
 │   ├── train_clinical.py       6 models, with/without SMOTE, repeated cross-validation
 │   ├── explain.py              SHAP, LIME, agreement, stability, partial dependence
