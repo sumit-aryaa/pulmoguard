@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PulmoGuard analysis</title>
+<title>PulmoGuard: analysis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>window.PG_PAGE = "analysis";
+__AUTH_JS__</script>
 <style>
 __THEME_CSS__
 
@@ -68,7 +70,7 @@ section.card .q { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; max-wid
 <body>
 <div class="topbar">
   <header class="hosp">
-    <a class="brand" href="index.html" id="homeLink">
+    <a class="brand" href="dashboard.html">
       <span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 3v10" stroke="#0B5563" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M16 11c-2.5 0-4.5 1.6-4.5 4.5M16 11c2.5 0 4.5 1.6 4.5 4.5" stroke="#0B5563" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -78,11 +80,14 @@ section.card .q { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; max-wid
       <span><b>PulmoGuard</b><small>Research and analysis</small></span>
     </a>
     <nav aria-label="Pages">
-      <a data-h="risk" href="index.html#risk"><span class="dot" style="background:var(--d-risk)"></span>Risk explorer</a>
-      <a data-h="monitor" href="index.html#monitor"><span class="dot" style="background:var(--d-mon)"></span>Ward monitoring</a>
-      <a data-h="model" href="index.html#model"><span class="dot" style="background:var(--d-model)"></span>Model check</a>
+      <a href="dashboard.html"><span class="dot" style="background:var(--brand-tint)"></span>Ward dashboard</a>
+      <a data-h="risk" href="patient.html#risk"><span class="dot" style="background:var(--d-risk)"></span>Risk explorer</a>
+      <a data-h="monitor" href="patient.html#monitor"><span class="dot" style="background:var(--d-mon)"></span>Live monitor</a>
+      <a data-h="model" href="patient.html#model"><span class="dot" style="background:var(--d-model)"></span>Model check</a>
       <a aria-current="page" href="analysis.html"><span class="dot" style="background:var(--d-ana)"></span>Analysis</a>
     </nav>
+    <div class="user"><span class="av" data-user-initials></span><span class="who"><b data-user-name></b><small data-user-role></small></span></div>
+    <button class="logout" data-logout aria-label="Log out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M13 6l4 4-4 4M17 10H8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button>
   </header>
   <div class="wayfind" aria-hidden="true">
     <span style="background:var(--d-risk)"></span><span style="background:var(--d-mon)"></span>
@@ -92,13 +97,13 @@ section.card .q { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; max-wid
 
 <div class="layout">
   <div class="toc">
-    <a class="back" id="backLink" href="index.html">&#8592; Back to dashboard</a>
+    <a class="back" id="backLink" href="patient.html">&#8592; Back to patient</a>
     <div class="pt" id="pt">
       <span class="tiny">Patient used on this page</span>
       <b id="ptName">PG-1072</b>
       <span class="r" id="ptRisk">--</span>
       <div class="field"><label for="age">Age <output id="ageOut">72</output></label><input id="age" type="range" min="18" max="95" value="72"></div>
-      <div class="seg" id="sex" role="group" aria-label="Sex"><button data-v="0">Female</button><button data-v="1">Male</button></div>
+      <div class="seg" id="sex" role="group" aria-label="Gender"><button data-v="0">Female</button><button data-v="1">Male</button></div>
       <div class="seg" id="smoke" role="group" aria-label="Smoking"><button data-v="1">Never</button><button data-v="2">Former</button><button data-v="3">Current</button></div>
     </div>
     <nav aria-label="Analyses" id="toc"></nav>
@@ -115,17 +120,17 @@ section.card .q { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; max-wid
     </div>
 
     <section class="card" id="a-heat" style="--c:var(--d-risk)">
-      <header><div><h2>Risk map</h2><p class="q">Predicted COPD risk for every combination of age, sex and smoking. The outlined cell is the current patient.</p></div>
+      <header><div><h2>Risk map</h2><p class="q">Predicted COPD risk for every combination of age, gender and smoking. The outlined cell is the current patient.</p></div>
         <div class="slider"><label for="thrA">Alert threshold <output id="thrAOut">50%</output></label><input id="thrA" type="range" min="5" max="95" value="50" style="accent-color:var(--high)"></div></header>
-      <svg class="chart" id="heat" viewBox="0 0 900 330" role="img" aria-label="Heatmap of predicted risk by age, sex and smoking"></svg>
+      <svg class="chart" id="heat" viewBox="0 0 900 330" role="img" aria-label="Heatmap of predicted risk by age, gender and smoking"></svg>
       <div class="legend" id="heatLegend"></div>
       <p class="find" id="heatFind"></p>
     </section>
 
     <section class="card" id="a-cohort" style="--c:var(--dx-copd)">
-      <header><div><h2>Who is in the data?</h2><p class="q">Age of every patient in the clean cohort, split by diagnosis. Filter by sex and smoking to see how the groups differ.</p></div>
+      <header><div><h2>Who is in the data?</h2><p class="q">Age of every patient in the clean cohort, split by diagnosis. Filter by gender to see how the groups differ.</p></div>
         <div class="controls">
-          <div class="seg" id="cSex" role="group" aria-label="Filter by sex"><button data-v="all" aria-pressed="true">Everyone</button><button data-v="0" aria-pressed="false">Female</button><button data-v="1" aria-pressed="false">Male</button></div>
+          <div class="seg" id="cSex" role="group" aria-label="Filter by gender"><button data-v="all" aria-pressed="true">Everyone</button><button data-v="0" aria-pressed="false">Female</button><button data-v="1" aria-pressed="false">Male</button></div>
         </div></header>
       <div class="controls" id="cDx"></div>
       <div class="two" style="margin-top:10px">
@@ -138,7 +143,7 @@ section.card .q { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; max-wid
 
     <section class="card" id="a-dep" style="--c:var(--d-model)">
       <header><div><h2>How each factor changes the prediction</h2><p class="q">SHAP value of one factor for all 319 patients. Points above zero raise the risk; points below lower it.</p></div>
-        <div class="seg" id="depFeat" role="group" aria-label="Factor"><button data-v="1" aria-pressed="true">Age</button><button data-v="2" aria-pressed="false">Smoking</button><button data-v="0" aria-pressed="false">Sex</button></div></header>
+        <div class="seg" id="depFeat" role="group" aria-label="Factor"><button data-v="1" aria-pressed="true">Age</button><button data-v="2" aria-pressed="false">Smoking</button><button data-v="0" aria-pressed="false">Gender</button></div></header>
       <div class="two">
         <div><svg class="chart" id="dep" viewBox="0 0 560 320" role="img" aria-label="SHAP dependence plot"></svg>
           <div class="legend"><span><i style="background:var(--s-never)"></i>never smoked</span><span><i style="background:var(--s-former)"></i>former</span><span><i style="background:var(--s-current)"></i>current</span><span>Hover a point for details</span></div></div>
@@ -232,16 +237,17 @@ function shap(x) {
 
 // state from URL
 const q = new URLSearchParams(location.search);
-const state = { sex: q.has("sex") ? +q.get("sex") : 1, age: q.has("age") ? +q.get("age") : 72, smoke: q.has("smoke") ? +q.get("smoke") : 2,
+const qg = q.get("gender") ?? q.get("sex");
+const state = { sex: qg !== null ? +qg : 1, age: q.has("age") ? +q.get("age") : 72, smoke: q.has("smoke") ? +q.get("smoke") : 2,
   thr: q.has("thr") ? +q.get("thr") / 100 : 0.5, feat: 1, cSex: "all", cDx: { COPD: true, HC: true, Asthma: true }, cost: 5, bins: 5, smoteSel: "best" };
 const xOf = () => [state.sex, state.age, state.smoke];
 const modCut = () => Math.min(0.25, state.thr / 2);
 const riskColor = (p) => p >= state.thr ? C.high : p >= modCut() ? C.mod : C.low;
 const pid = () => "PG-" + (state.sex ? 1 : 2) + String(state.age).padStart(2, "0") + state.smoke;
 function links() {
-  const qs = `?age=${state.age}&sex=${state.sex}&smoke=${state.smoke}&thr=${Math.round(state.thr * 100)}`;
-  $("backLink").href = "index.html" + qs + "#risk"; $("homeLink").href = "index.html" + qs;
-  document.querySelectorAll("header nav a[data-h]").forEach((a) => a.href = "index.html" + qs + "#" + a.dataset.h);
+  const qs = `?age=${state.age}&gender=${state.sex}&smoke=${state.smoke}&thr=${Math.round(state.thr * 100)}`;
+  $("backLink").href = "patient.html" + qs + "#risk";
+  document.querySelectorAll("header nav a[data-h]").forEach((a) => a.href = "patient.html" + qs + "#" + a.dataset.h);
   history.replaceState(null, "", qs + location.hash);
 }
 function setPatient(p) { Object.assign(state, p); syncControls(); renderAll(); }
@@ -309,7 +315,7 @@ function renderHeat() {
   $("heatLegend").innerHTML = `<span><i style="background:rgb(22,149,90)"></i>low</span><span><i style="background:rgb(240,179,35)"></i>near the threshold (${pct(state.thr)})</span><span><i style="background:rgb(212,58,42)"></i>well above the threshold</span><span>Numbers are risk in %</span>`;
   const cross = (sx, s) => { for (let a = 18; a <= 95; a++) if (prob([sx, a, s]) >= state.thr) return a; return null; };
   const m3 = cross(1, 3), f1 = cross(0, 1);
-  $("heatFind").innerHTML = `At a ${pct(state.thr)} threshold, a male current smoker gets an alert from age <b>${m3 ?? "never"}</b>, while a woman who never smoked gets one from age <b>${f1 ?? "never (not before 95)"}</b>. Age moves the risk far more than smoking or sex.`;
+  $("heatFind").innerHTML = `At a ${pct(state.thr)} threshold, a male current smoker gets an alert from age <b>${m3 ?? "never"}</b>, while a woman who never smoked gets one from age <b>${f1 ?? "never (not before 95)"}</b>. Age moves the risk far more than smoking or gender.`;
 }
 
 // 2 cohort
@@ -362,12 +368,12 @@ function renderDep() {
   txt(svg, 14, (T + B) / 2, "change in risk (points)", { "text-anchor": "middle", transform: `rotate(-90 14 ${(T + B) / 2})`, fill: C["ink-2"] });
   const ticks = { 1: [[20, "20"], [40, "40"], [60, "60"], [80, "80"]], 2: [[1, "never"], [2, "former"], [3, "current"]], 0: [[0, "female"], [1, "male"]] }[f];
   for (const [v, s] of ticks) txt(svg, X(v), B + 18, s, { "text-anchor": "middle", fill: C["ink-2"], "font-size": 12.5 });
-  txt(svg, (L + R) / 2, B + 38, { 1: "Age (years)", 2: "Smoking status", 0: "Sex" }[f], { "text-anchor": "middle", fill: C["ink-2"], "font-size": 13 });
+  txt(svg, (L + R) / 2, B + 38, { 1: "Age (years)", 2: "Smoking status", 0: "Gender" }[f], { "text-anchor": "middle", fill: C["ink-2"], "font-size": 13 });
   const rnd = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
   data.forEach((d, i) => {
     const xv = f === 1 ? d.r.age : (f === 2 ? d.r.smoking : d.r.gender) + (rnd(i) - 0.5) * 0.5;
     const c = el("circle", { cx: X(xv), cy: Y(d.phi[f]), r: 4, fill: SMOKE_COL[d.r.smoking], "fill-opacity": .75, stroke: "#fff", "stroke-width": .6, style: "cursor:pointer" }, svg);
-    hover(c, `${SEX[d.r.gender]}, ${d.r.age}, ${SMOKE[d.r.smoking]} (${d.r.dx === "HC" ? "healthy" : d.r.dx})<br>${["Sex", "Age", "Smoking"][f]} effect: <b>${d.phi[f] >= 0 ? "+" : "−"}${Math.abs(d.phi[f] * 100).toFixed(1)} points</b><br><i>Click to load</i>`);
+    hover(c, `${SEX[d.r.gender]}, ${d.r.age}, ${SMOKE[d.r.smoking]} (${d.r.dx === "HC" ? "healthy" : d.r.dx})<br>${["Gender", "Age", "Smoking"][f]} effect: <b>${d.phi[f] >= 0 ? "+" : "−"}${Math.abs(d.phi[f] * 100).toFixed(1)} points</b><br><i>Click to load</i>`);
     c.addEventListener("click", () => setPatient({ sex: d.r.gender, age: d.r.age, smoke: d.r.smoking }));
   });
   const me = shap(xOf()), mx = f === 1 ? state.age : f === 2 ? state.smoke : state.sex;
@@ -375,7 +381,7 @@ function renderDep() {
   txt(svg, X(mx) + 14, Y(me[f]) - 10, "this patient", { fill: C.ink, "font-weight": 800, "font-size": 13, stroke: "#fff", "stroke-width": 4, "paint-order": "stroke" });
   // importance
   const imp = [0, 1, 2].map((i) => data.reduce((s, d) => s + Math.abs(d.phi[i]), 0) / data.length);
-  const lime = M.explain.lime, names = ["Sex", "Age", "Smoking"], limeV = [lime.Gender, lime.Age, lime.Smoking];
+  const lime = M.explain.lime, names = ["Gender", "Age", "Smoking"], limeV = [lime.Gender, lime.Age, lime.Smoking];
   const sv = $("imp"); sv.innerHTML = ""; const mxv = Math.max(...imp, ...limeV) * 1.1, W = 250;
   [1, 2, 0].forEach((i, n) => { const y = 14 + n * 70;
     txt(sv, 0, y + 22, names[i], { "font-size": 14, "font-weight": 700, fill: C.ink });

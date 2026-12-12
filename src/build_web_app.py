@@ -1,11 +1,16 @@
-"""Build the interactive web app (app/web/index.html).
+"""Build the interactive website in app/web/.
 
 Trains the demographics logistic-regression model the same way as train_clinical.py,
-then writes its coefficients, scaler, training background and test-set predictions into
-app/web/template.html, producing a single self-contained page.
+then writes its coefficients, scaler, training background, test-set predictions and the
+results from results/ (run train_clinical.py and explain.py first) into four pages:
 
-Also builds app/web/analysis.html from analysis_template.html, adding the model comparison
-and saliva results from results/ (run train_clinical.py and explain.py first).
+  login_template.html      -> index.html      log-in page (the entry point)
+  dashboard_template.html  -> dashboard.html  ward dashboard: every monitored patient, live
+  patient_template.html    -> patient.html    one patient: risk, live monitor, model check, data
+  analysis_template.html   -> analysis.html   nine interactive analyses
+
+Each page is self-contained: theme.css replaces __THEME_CSS__, auth.js replaces __AUTH_JS__
+and the model JSON replaces __MODEL_JSON__.
 
 Usage:  python src/build_web_app.py
 Then open app/web/index.html in a browser, or serve it:
@@ -64,7 +69,7 @@ import pandas as pd
 cv = pd.read_csv(RES / "clinical_cv_demographics_binary.csv")
 out["models"] = [{"model": r.Model, "smote": bool(r.SMOTE), "auc": round(float(r.AUC), 4), "sd": round(float(r.AUC_sd), 4)}
                  for r in cv.itertuples()]
-labels = {"demographics": "Age, sex, smoking: all patients", "saliva_demo": "Saliva patients, without saliva",
+labels = {"demographics": "Age, gender, smoking: all patients", "saliva_demo": "Saliva patients, without saliva",
           "saliva": "Saliva patients, with saliva", "saliva_all": "With saliva, incl. 10 suspect rows"}
 out["cohorts"] = []
 for key, label in labels.items():
@@ -79,9 +84,13 @@ ex = json.load(open(RES / "explain_summary_demographics_binary.json"))
 out["explain"] = {"shap": ex["shap_importance"], "lime": ex["lime_importance"]}
 
 theme = (WEB / "theme.css").read_text(encoding="utf-8")
+auth = (WEB / "auth.js").read_text(encoding="utf-8")
 data = json.dumps(out)
-for tpl, page in (("template.html", "index.html"), ("analysis_template.html", "analysis.html")):
-    html = (WEB / tpl).read_text(encoding="utf-8").replace("__THEME_CSS__", theme).replace("__MODEL_JSON__", data)
+PAGES = (("login_template.html", "index.html"), ("dashboard_template.html", "dashboard.html"),
+         ("patient_template.html", "patient.html"), ("analysis_template.html", "analysis.html"))
+for tpl, page in PAGES:
+    html = (WEB / tpl).read_text(encoding="utf-8")
+    html = html.replace("__THEME_CSS__", theme).replace("__AUTH_JS__", auth).replace("__MODEL_JSON__", data)
     (WEB / page).write_text(html, encoding="utf-8")
     print(f"Wrote {WEB / page}")
 m = out["metrics"]

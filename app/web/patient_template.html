@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PulmoGuard</title>
+<title>PulmoGuard: patient view</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>window.PG_PAGE = "patient";
+__AUTH_JS__</script>
 <style>
 __THEME_CSS__
 
@@ -188,7 +190,7 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
 <body>
 <div class="topbar">
   <header class="hosp">
-    <a class="brand" href="index.html">
+    <a class="brand" href="dashboard.html">
       <span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 3v10" stroke="#0B5563" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M16 11c-2.5 0-4.5 1.6-4.5 4.5M16 11c2.5 0 4.5 1.6 4.5 4.5" stroke="#0B5563" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -197,9 +199,10 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
       </svg></span>
       <span><b>PulmoGuard</b><small>Respiratory care unit</small></span>
     </a>
+    <a class="ward-link" href="dashboard.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ward dashboard</a>
     <nav role="tablist" aria-label="Sections">
       <button role="tab" aria-selected="true" data-view="risk"><span class="dot" style="background:var(--d-risk)"></span>Risk explorer</button>
-      <button role="tab" aria-selected="false" data-view="monitor"><span class="dot" style="background:var(--d-mon)"></span>Ward monitoring</button>
+      <button role="tab" aria-selected="false" data-view="monitor"><span class="dot" style="background:var(--d-mon)"></span>Live monitor</button>
       <button role="tab" aria-selected="false" data-view="model"><span class="dot" style="background:var(--d-model)"></span>Model check</button>
       <button role="tab" aria-selected="false" data-view="data"><span class="dot" style="background:var(--d-data)"></span>Data</button>
     </nav>
@@ -207,6 +210,8 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
       Open analysis
     </a>
+    <div class="user"><span class="av" data-user-initials></span><span class="who"><b data-user-name></b><small data-user-role></small></span></div>
+    <button class="logout" data-logout aria-label="Log out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M13 6l4 4-4 4M17 10H8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button>
   </header>
   <div class="wayfind" aria-hidden="true">
     <span data-w="risk" class="on" style="background:var(--d-risk)"></span>
@@ -231,8 +236,8 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
           <input id="age" type="range" min="18" max="95" value="72">
         </div>
         <div class="field">
-          <div class="lbl">Sex</div>
-          <div class="seg" role="group" aria-label="Sex" id="sex">
+          <div class="lbl">Gender</div>
+          <div class="seg" role="group" aria-label="Gender" id="sex">
             <button data-v="0" aria-pressed="false">Female</button>
             <button data-v="1" aria-pressed="true">Male</button>
           </div>
@@ -285,7 +290,7 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
       </div>
       <section class="panel">
         <h2>Risk across ages</h2>
-        <p class="hint">One line per smoking status for the selected sex. Drag the dot, or focus it and use the arrow keys.</p>
+        <p class="hint">One line per smoking status for the selected gender. Drag the dot, or focus it and use the arrow keys.</p>
         <svg class="chart" id="ageChart" viewBox="0 0 900 330" role="img" aria-label="Predicted COPD risk by age for each smoking status"></svg>
       </section>
       <div class="analysis-promo">
@@ -295,7 +300,7 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
     </section>
 
     <!-- MONITOR -->
-    <section class="view" id="view-monitor" role="tabpanel" aria-label="Ward monitoring">
+    <section class="view" id="view-monitor" role="tabpanel" aria-label="Live monitor">
       <div class="sign">
         <span class="icon" style="background:var(--d-mon)"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 15h6l3-7 4 13 3-8h8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <div><h1>Remote patient monitor</h1>
@@ -305,7 +310,7 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
       <section class="monitor" id="monitor">
         <div class="mon-head">
           <span class="live paused" id="live"><i></i><span id="liveTxt">PAUSED</span></span>
-          <span class="bed" id="bedLabel">Home bed 1 <span>PG-1072</span></span>
+          <span class="bed" id="bedLabel">Home bed 01 <span>PG-1072</span></span>
           <span class="clock" id="clock">Day 1, 08:00</span>
         </div>
         <div class="mon-grid">
@@ -345,7 +350,7 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
         <div>
           <h3><i style="background:var(--d-risk)"></i>Baseline COPD risk</h3>
           <div><span class="score" id="baseScore">--</span></div>
-          <p class="say">From age, sex and smoking (trained model). Sets how closely to watch.</p>
+          <p class="say">From age, gender and smoking (trained model). Sets how closely to watch.</p>
         </div>
         <div>
           <h3><i style="background:var(--d-ana)"></i>What happens now</h3>
@@ -421,7 +426,7 @@ aside { position: sticky; top: 96px; align-self: start; display: flex; flex-dire
         <section class="panel">
           <h2>How the model was built</h2>
           <ol class="steps">
-            <li>Exasens dataset (UCI Machine Learning Repository): age, sex, smoking status and diagnosis.</li>
+            <li>Exasens dataset (UCI Machine Learning Repository): age, gender, smoking status and diagnosis.</li>
             <li>Data audit: missing saliva readings, duplicated records and off-scale values handled before training.</li>
             <li>Six models compared, each with and without SMOTE, using 5-fold cross-validation repeated 5 times.</li>
             <li>Best model, logistic regression, tested once on 20% of patients held back from training.</li>
@@ -485,7 +490,8 @@ function shap(x) {
 
 // ---------------- state ----------------
 const q = new URLSearchParams(location.search);
-const state = { sex: q.has("sex") ? +q.get("sex") : 1, age: q.has("age") ? +q.get("age") : 72,
+const qg = q.get("gender") ?? q.get("sex");
+const state = { sex: qg !== null ? +qg : 1, age: q.has("age") ? +q.get("age") : 72,
   smoke: q.has("smoke") ? +q.get("smoke") : 2, thr: q.has("thr") ? +q.get("thr") / 100 : 0.5 };
 const xOf = () => [state.sex, state.age, state.smoke];
 const modCut = () => Math.min(0.25, state.thr / 2);
@@ -493,9 +499,10 @@ const levelOf = (p) => p >= state.thr ? ["High risk", "lv-high", C.high] : p >= 
 const riskColor = (p) => levelOf(p)[2];
 const pid = () => "PG-" + (state.sex ? 1 : 2) + String(state.age).padStart(2, "0") + state.smoke;
 function carryLinks() {
-  const qs = `?age=${state.age}&sex=${state.sex}&smoke=${state.smoke}&thr=${Math.round(state.thr * 100)}`;
+  const qs = `?age=${state.age}&gender=${state.sex}&smoke=${state.smoke}&thr=${Math.round(state.thr * 100)}`;
   document.querySelectorAll('a.cta-analysis').forEach((a) => a.href = "analysis.html" + qs);
-  history.replaceState(null, "", qs + location.hash);
+  const keep = ["scen", "seed", "bed"].filter((k) => q.has(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join("");
+  history.replaceState(null, "", qs + keep + location.hash);
 }
 
 const PRESETS = [
@@ -540,7 +547,7 @@ function renderRail() {
 // ---------------- waterfall ----------------
 function renderWaterfall() {
   const x = xOf(), phi = shap(x), p = prob(x);
-  const names = [["Sex", SEX[state.sex]], ["Age", state.age + " years"], ["Smoking", SMOKE[state.smoke]]];
+  const names = [["Gender", SEX[state.sex]], ["Age", state.age + " years"], ["Smoking", SMOKE[state.smoke]]];
   const order = [0, 1, 2].sort((a, b) => Math.abs(phi[b]) - Math.abs(phi[a]));
   let cur = baseValue; const rows = [];
   for (const i of order) { rows.push({ i, from: cur, to: cur + phi[i] }); cur += phi[i]; }
@@ -712,7 +719,7 @@ function renderModel() {
   el("circle", { cx: RX(1 - spec), cy: RY(sens), r: 8, fill: C.high, stroke: "#fff", "stroke-width": 2.5 }, r);
   const lx = ox + S + 50, lg = el("g", { "font-size": 14 }, r);
   el("line", { x1: lx, x2: lx + 34, y1: 60, y2: 60, stroke: C["d-model"], "stroke-width": 3.5 }, lg);
-  el("text", { x: lx + 44, y: 65, fill: C.ink, "font-weight": 700 }, lg).textContent = `Model (age, sex, smoking): AUC ${ROC_M.auc.toFixed(3)}`;
+  el("text", { x: lx + 44, y: 65, fill: C.ink, "font-weight": 700 }, lg).textContent = `Model (age, gender, smoking): AUC ${ROC_M.auc.toFixed(3)}`;
   if (showAge) { el("line", { x1: lx, x2: lx + 34, y1: 92, y2: 92, stroke: C["ink-3"], "stroke-width": 2.2, "stroke-dasharray": "7 4" }, lg);
     el("text", { x: lx + 44, y: 97, fill: C["ink-2"] }, lg).textContent = `Age alone, no model: AUC ${ROC_A.auc.toFixed(3)}`; }
   el("circle", { cx: lx + 17, cy: 124, r: 7, fill: C.high }, lg);
@@ -759,7 +766,9 @@ function news2(v, o) {
 }
 const describe = (v, k) => ({ rr: `breathing rate ${v.rr}/min`, spo2: `oxygen ${v.spo2}%`, o2: "on supplemental oxygen", sbp: `systolic BP ${v.sbp}`,
   hr: `heart rate ${v.hr}/min`, cvpu: "new confusion", temp: `temperature ${v.temp.toFixed(1)}°C` })[k];
-const sim = { t: 0, data: [], timer: null, pinned: {}, open: 0, alerts: [], seed: 7, scen: "slow" };
+const BED = q.has("bed") ? +q.get("bed") : 1;
+const SEED0 = q.has("seed") ? Math.max(1, +q.get("seed") | 0) : 7;
+const sim = { t: 0, data: [], timer: null, pinned: {}, open: 0, alerts: [], seed: SEED0, scen: ["stable", "slow", "sudden", "recover"].includes(q.get("scen")) ? q.get("scen") : "slow" };
 const rand = () => { sim.seed = (sim.seed * 16807) % 2147483647; return (sim.seed - 1) / 2147483646; };
 const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
 const smooth = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
@@ -809,7 +818,7 @@ function rescoreLast() { if (!sim.data.length) return nextReading(); const rec =
 function renderMonitor() {
   const rec = sim.data[sim.data.length - 1], bp = prob(xOf());
   $("clock").textContent = rec ? timeLabel(rec.t) : timeLabel(0);
-  $("bedLabel").innerHTML = `Home bed 1 <span>${pid()} · ${SEX[state.sex]}, ${state.age}</span>`;
+  $("bedLabel").innerHTML = `Home bed ${String(BED).padStart(2, "0")} <span>${pid()} · ${SEX[state.sex]}, ${state.age}</span>`;
   $("baseScore").textContent = pct(bp); $("baseScore").style.color = riskColor(bp);
   if (!rec) return; const n = rec.n;
   for (const d of VITALS) { const v = rec.v[d.k], p = n.pts[d.k] || 0;
@@ -874,7 +883,7 @@ function setPlaying(on) {
 $("play").onclick = () => setPlaying(!sim.timer);
 $("step").onclick = () => nextReading();
 $("speed").onchange = () => { if (sim.timer) setPlaying(true); };
-function resetSim() { sim.t = 0; sim.data = []; sim.alerts = []; sim.open = 0; sim.seed = 7; renderLog(); nextReading(); }
+function resetSim() { sim.t = 0; sim.data = []; sim.alerts = []; sim.open = 0; sim.seed = SEED0; renderLog(); nextReading(); }
 $("reset").onclick = resetSim;
 
 // ---------------- tabs ----------------
@@ -892,7 +901,11 @@ function renderAll() { renderRail(); renderWaterfall(); renderWhatIf(); renderPo
 buildMonitorUI(); renderData();
 setThr(Math.round(state.thr * 100));
 setPatient({});
+for (const x of $("scen").children) x.setAttribute("aria-pressed", x.dataset.s === sim.scen);
 resetSim();
+{ const t0 = Math.min(400, +q.get("t") || 0); for (let i = 1; i < t0; i++) nextReading();
+  if (t0 && location.hash === "#monitor") setTimeout(() => setPlaying(true), 600); }
+addEventListener("load", () => window.scrollTo(0, 0));
 const start = location.hash.slice(1); if (["risk", "monitor", "model", "data"].includes(start)) showView(start);
 </script>
 </body>

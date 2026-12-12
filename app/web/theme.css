@@ -123,6 +123,16 @@ select { border: 1px solid var(--rule); background: var(--panel); border-radius:
   padding: 7px 10px; border-radius: 6px; max-width: 260px; line-height: 1.35; opacity: 0; transition: opacity .12s; }
 .tip.on { opacity: 1; }
 
+/* ---------- signed-in user + ward link (all pages) ---------- */
+.user { display: flex; align-items: center; gap: 10px; color: #fff; }
+.user .av { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--brand); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+.user b { display: block; font-size: 14px; line-height: 1.15; }
+.user small { font-size: 12px; color: #BFE0E3; }
+.logout, .ward-link { border: 1px solid rgba(255,255,255,.45); background: none; color: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+.logout:hover, .ward-link:hover { background: var(--brand-deep); border-color: #fff; }
+.ward-link svg, .logout svg { width: 16px; height: 16px; }
+@media (max-width: 1380px) { .user .who { display: none; } }
+
 footer.hosp { text-align: center; color: var(--ink-3); font-size: 13px; padding: 4px 28px 30px; }
 
 @media (prefers-reduced-motion: reduce) {

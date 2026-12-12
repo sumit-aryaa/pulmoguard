@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulmoGuard: ward dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>window.PG_PAGE = "dashboard";
+__AUTH_JS__</script>
+<style>
+__THEME_CSS__
+
+.wrap { max-width: 1460px; margin: 0 auto; padding: 22px 28px 30px; display: flex; flex-direction: column; gap: 18px; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.top h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.top p { margin: 4px 0 0; color: var(--ink-2); }
+.livebar { display: flex; align-items: center; gap: 10px; background: var(--mon-bg); color: var(--mon-text); border-radius: 12px; padding: 8px 10px 8px 14px; }
+.livebar .clock { font-weight: 800; font-size: 17px; color: #fff; min-width: 54px; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--m-hr); font-weight: 800; }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--m-hr); animation: blink 1s infinite; }
+.live.paused { color: var(--mon-dim); } .live.paused i { background: var(--mon-dim); animation: none; }
+@keyframes blink { 50% { opacity: .2; } }
+.livebar .btn { background: var(--m-hr); border-color: var(--m-hr); color: #062014; padding: 6px 14px; }
+.livebar select { background: var(--mon-panel); border-color: var(--mon-grid-2); color: var(--mon-text); padding: 5px 8px; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { text-align: left; border: 1px solid var(--rule); background: var(--panel); border-radius: 12px; padding: 14px 16px; cursor: pointer; border-left: 6px solid var(--c); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; transition: box-shadow .15s, transform .15s; }
+.kpi:hover { box-shadow: 0 4px 14px -6px rgba(16,40,63,.25); }
+.kpi[aria-pressed="true"] { background: var(--t); box-shadow: 0 0 0 2px var(--c); }
+.kpi b { font-size: 38px; font-weight: 800; line-height: 1; color: var(--c); letter-spacing: -0.02em; }
+.kpi span { font-size: 14px; color: var(--ink-2); display: block; margin-top: 4px; }
+.kpi svg { width: 34px; height: 34px; opacity: .9; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+.board { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; border-top: 4px solid var(--brand); }
+.board-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.board-head h2 { margin: 0; font-size: 17px; font-weight: 800; margin-right: auto; }
+.search { display: flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 8px; padding: 0 10px; background: var(--corridor); }
+.search input { border: 0; background: none; outline: 0; padding: 7px 2px; width: 150px; }
+.search svg { width: 16px; height: 16px; }
+.cols, .row { display: grid; grid-template-columns: 8px 126px minmax(108px, 1fr) 104px 132px minmax(200px, 1.4fr) 118px 14px; gap: 12px; align-items: center; }
+.cols { padding: 8px 16px 8px 0; font-size: 12.5px; color: var(--ink-3); background: var(--corridor); border-bottom: 1px solid var(--rule); }
+.row { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--grid); cursor: pointer; text-decoration: none; color: inherit; transition: background-color .3s; }
+.row:hover { background: #F6FAFC; }
+.row:focus-visible { outline-offset: -3px; }
+.row .stripe { align-self: stretch; border-radius: 0 4px 4px 0; }
+.row .bed b { display: block; font-size: 15px; }
+.row .bed span { font-size: 12.5px; color: var(--ink-3); }
+.row .who { font-size: 14px; }
+.row .who small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.riskbar { position: relative; height: 8px; border-radius: 4px; background: var(--grid); margin-top: 5px; }
+.riskbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.riskv { font-weight: 800; font-size: 15px; }
+.news { display: flex; align-items: center; gap: 8px; }
+.news b { font-size: 28px; font-weight: 800; line-height: 1; min-width: 26px; }
+.vit { display: flex; gap: 12px; font-size: 13px; color: var(--ink-3); }
+.vit b { display: block; font-size: 17px; font-weight: 800; color: var(--ink); }
+.vit b.bad { color: var(--high); }
+.spark { width: 118px; height: 34px; }
+.open { justify-self: end; font-weight: 800; color: var(--brand); font-size: 20px; line-height: 1; }
+.chip { white-space: nowrap; }
+.row.flash { animation: rowflash 1.6s ease-out; }
+@keyframes rowflash { from { background: var(--high-soft); } to { background: transparent; } }
+.empty { padding: 28px 16px; color: var(--ink-3); }
+
+.side { display: flex; flex-direction: column; gap: 18px; }
+.side .panel { border-top: 4px solid var(--c, var(--brand)); }
+.feed { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow: auto; }
+.feed li { display: grid; grid-template-columns: 6px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--grid); font-size: 13.5px; cursor: pointer; }
+.feed li:hover { background: #F6FAFC; }
+.feed li::before { content: ""; border-radius: 3px; background: var(--c); }
+.feed b { display: block; }
+.feed time { color: var(--ink-3); font-size: 12.5px; }
+.feed li:first-child.new { animation: rowflash 1.6s ease-out; }
+.levels { display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin: 6px 0 8px; }
+.levels span { transition: flex-grow .4s; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.mx .dot { cursor: pointer; transition: cx .5s, cy .5s; }
+
+@media (max-width: 1320px) {
+  .grid { grid-template-columns: 1fr; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1100px) {
+  .cols { display: none; }
+  .row { grid-template-columns: 8px 1fr 1fr; grid-template-areas: "s bed news" "s who risk" "s vit vit"; row-gap: 8px; }
+  .row .stripe { grid-area: s; } .row .bed { grid-area: bed; } .row .who { grid-area: who; } .row .risk { grid-area: risk; }
+  .row .newsc { grid-area: news; justify-self: end; } .row .vit { grid-area: vit; } .row .spark, .row .open { display: none; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  header.hosp { padding: 10px 16px; }
+  .wrap { padding: 16px; }
+  .side { grid-template-columns: 1fr; }
+  .top h1 { font-size: 24px; }
+  .kpi b { font-size: 30px; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <header class="hosp">
+    <a class="brand" href="dashboard.html">
+      <span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3v10" stroke="#0B5563" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M16 11c-2.5 0-4.5 1.6-4.5 4.5M16 11c2.5 0 4.5 1.6 4.5 4.5" stroke="#0B5563" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M10.5 8C6.3 9 3.5 15 3.5 21.5c0 3.2 2.2 5.3 5.2 4.4 3-.9 4.3-3 4.3-6.3V11c0-2-1.1-3.2-2.5-3z" fill="#0E9F6E"/>
+        <path d="M21.5 8c4.2 1 7 7 7 13.5 0 3.2-2.2 5.3-5.2 4.4-3-.9-4.3-3-4.3-6.3V11c0-2 1.1-3.2 2.5-3z" fill="#1F6FC5"/>
+      </svg></span>
+      <span><b>PulmoGuard</b><small>Respiratory care unit</small></span>
+    </a>
+    <nav aria-label="Pages">
+      <a aria-current="page" href="dashboard.html"><span class="dot" style="background:var(--brand-tint)"></span>Ward dashboard</a>
+      <a href="patient.html#risk"><span class="dot" style="background:var(--d-risk)"></span>Patient view</a>
+      <a href="analysis.html"><span class="dot" style="background:var(--d-ana)"></span>Analysis</a>
+    </nav>
+    <div class="user"><span class="av" data-user-initials></span><span class="who"><b data-user-name></b><small data-user-role></small></span></div>
+    <button class="logout" data-logout><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M13 6l4 4-4 4M17 10H8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button>
+  </header>
+  <div class="wayfind" aria-hidden="true">
+    <span class="on" style="background:var(--brand)"></span><span style="background:var(--d-risk)"></span><span style="background:var(--d-mon)"></span>
+    <span style="background:var(--d-model)"></span><span style="background:var(--d-ana)"></span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="greet">Good morning</h1>
+      <p id="sub">Patients monitored at home.</p>
+    </div>
+    <div class="livebar">
+      <span class="live" id="live"><i></i><span id="liveTxt">LIVE</span></span>
+      <span class="clock" id="clock">--:--</span>
+      <button class="btn" id="play">Pause</button>
+      <label class="sr" for="speed">Speed</label>
+      <select id="speed"><option value="4000">Slow</option><option value="2000" selected>Normal</option><option value="700">Fast</option></select>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <section class="board" aria-label="Patients">
+      <div class="board-head">
+        <h2 id="boardTitle">All patients</h2>
+        <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="#7B8FA3" stroke-width="2"/><path d="M13 13l4 4" stroke="#7B8FA3" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" placeholder="Search by ID or bed" aria-label="Search patients"></label>
+        <label class="sr" for="sort">Sort</label>
+        <select id="sort"><option value="priority">Who to see first</option><option value="bed">Bed number</option><option value="risk">Baseline COPD risk</option></select>
+      </div>
+      <div class="cols" aria-hidden="true"><span></span><span>Bed</span><span>Patient</span><span>Baseline COPD risk</span><span>Early warning</span><span>Latest readings</span><span>Last 12 hours</span><span></span></div>
+      <div id="rows"></div>
+    </section>
+
+    <div class="side">
+      <section class="panel" style="--c:var(--d-risk)">
+        <h2>Who to see first</h2>
+        <p class="hint">Each dot is a patient. Higher means a worse warning score now; further right means a higher COPD risk from their profile. Click a dot to open the patient.</p>
+        <svg class="chart mx" id="matrix" viewBox="0 0 340 244" role="img" aria-label="Patients by warning score and baseline COPD risk"></svg>
+        <div class="legend" style="margin-top:6px"><span><i style="background:var(--high-soft);outline:1px solid var(--high)"></i>see first</span><span><i style="background:var(--mod-soft);outline:1px solid var(--mod)"></i>unwell now</span><span><i style="background:var(--d-risk-tint);outline:1px solid var(--d-risk)"></i>watch closely: high COPD risk, stable now</span></div>
+      </section>
+      <section class="panel" style="--c:var(--d-mon)">
+        <h2>Ward at a glance</h2>
+        <div class="levels" id="levels"></div>
+        <div class="legend"><span><i style="background:var(--low)"></i>Stable</span><span><i style="background:var(--mod-fill)"></i>One reading out of range</span><span><i style="background:#E2672B"></i>Urgent review</span><span><i style="background:var(--high)"></i>Emergency</span></div>
+      </section>
+      <section class="panel" style="--c:var(--high)">
+        <h2>Alert feed</h2>
+        <ul class="feed" id="feed"></ul>
+      </section>
+    </div>
+  </div>
+  <p class="note">The patients' profiles and their baseline COPD risk come from real test patients in the Exasens dataset and the trained model. Their home readings are simulated and scored with the published NEWS2 rules (Royal College of Physicians). Click any patient to open the same readings in the patient view.</p>
+</div>
+<footer class="hosp">PulmoGuard by Sumit Arya, BMS College of Engineering</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script id="model-data" type="application/json">__MODEL_JSON__</script>
+<script>
+"use strict";
+const M = JSON.parse(document.getElementById("model-data").textContent);
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const V = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C = {}; ["ink","ink-2","ink-3","grid","rule","low","mod","mod-fill","high","low-soft","mod-soft","high-soft","d-risk","d-mon","d-risk-tint","brand"].forEach((k) => C[k] = V("--" + k));
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const pct = (p) => Math.round(p * 100) + "%";
+const SEX = { 0: "Female", 1: "Male" }, SMOKE = { 1: "never smoked", 2: "former smoker", 3: "current smoker" };
+const tip = $("tip");
+function hover(node, html) { node.addEventListener("pointermove", (e) => { tip.innerHTML = typeof html === "function" ? html() : html; tip.classList.add("on");
+  tip.style.left = Math.min(innerWidth - 270, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; }); node.addEventListener("pointerleave", () => tip.classList.remove("on")); }
+
+function prob(x) { let z = M.intercept; for (let i = 0; i < 3; i++) z += M.coef[i] * (x[i] - M.mean[i]) / M.scale[i]; return 1 / (1 + Math.exp(-z)); }
+
+// ---- the same simulation and NEWS2 rules as the patient view, so the numbers match exactly ----
+function news2(v, o) {
+  const pts = {};
+  pts.rr = v.rr <= 8 ? 3 : v.rr <= 11 ? 1 : v.rr <= 20 ? 0 : v.rr <= 24 ? 2 : 3;
+  if (!o.scale2) pts.spo2 = v.spo2 <= 91 ? 3 : v.spo2 <= 93 ? 2 : v.spo2 <= 95 ? 1 : 0;
+  else if (v.spo2 <= 83) pts.spo2 = 3; else if (v.spo2 <= 85) pts.spo2 = 2; else if (v.spo2 <= 87) pts.spo2 = 1;
+  else if (v.spo2 <= 92 || !o.onO2) pts.spo2 = 0; else pts.spo2 = v.spo2 <= 94 ? 1 : v.spo2 <= 96 ? 2 : 3;
+  pts.o2 = o.onO2 ? 2 : 0;
+  pts.sbp = v.sbp <= 90 ? 3 : v.sbp <= 100 ? 2 : v.sbp <= 110 ? 1 : v.sbp <= 219 ? 0 : 3;
+  pts.hr = v.hr <= 40 ? 3 : v.hr <= 50 ? 1 : v.hr <= 90 ? 0 : v.hr <= 110 ? 1 : v.hr <= 130 ? 2 : 3;
+  pts.cvpu = o.cvpu ? 3 : 0;
+  pts.temp = v.temp <= 35 ? 3 : v.temp <= 36 ? 1 : v.temp <= 38 ? 0 : v.temp <= 39 ? 1 : 2;
+  const total = Object.values(pts).reduce((s, x) => s + x, 0), any3 = Object.values(pts).some((x) => x === 3);
+  return { pts, total, level: total >= 7 ? "high" : total >= 5 ? "medium" : any3 ? "low-medium" : "low" };
+}
+const OPTS = { onO2: false, cvpu: false, scale2: true };
+const smooth = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+function severity(sc, h) {
+  if (sc === "slow") return smooth((h - 10) / 40);
+  if (sc === "sudden") return smooth((h - 8) / 4);
+  if (sc === "recover") return h < 4 ? smooth((h + 2) / 6) : h < 14 ? 1 : 1 - smooth((h - 14) / 24);
+  return 0;
+}
+const RANK = { low: 0, "low-medium": 1, medium: 2, high: 3 };
+const LV = { low: ["Stable", "lv-low", C.low], "low-medium": ["Check reading", "lv-mod", C["mod-fill"]], medium: ["Urgent review", "lv-high", "#E2672B"], high: ["Emergency", "lv-high", C.high] };
+const describe = (v, k) => ({ rr: `breathing ${v.rr}/min`, spo2: `oxygen ${v.spo2}%`, o2: "on oxygen", sbp: `BP ${v.sbp}`, hr: `heart rate ${v.hr}`, cvpu: "confusion", temp: `temp ${v.temp.toFixed(1)}°C` })[k];
+const timeLabel = (t) => { const mins = 8 * 60 + t * 30, d = Math.floor(mins / 1440) + 1, m = mins % 1440; return `Day ${d}, ${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+class Sim {
+  constructor(scen, seed) { this.scen = scen; this.seed = seed; this.t = 0; this.data = []; this.open = 0; this.alerts = []; }
+  rand() { this.seed = (this.seed * 16807) % 2147483647; return (this.seed - 1) / 2147483646; }
+  gauss() { return Math.sqrt(-2 * Math.log(this.rand() + 1e-9)) * Math.cos(2 * Math.PI * this.rand()); }
+  next() {
+    const h = this.t * 0.5, s = severity(this.scen, h), b = { spo2: 93, rr: 16, hr: 76, temp: 36.8, sbp: 128 };
+    const v = { spo2: Math.min(100, Math.round(b.spo2 - 8.5 * s + this.gauss() * 0.8)), rr: Math.round(b.rr + 12 * s + this.gauss()), hr: Math.round(b.hr + 36 * s + this.gauss() * 2.5),
+      temp: Math.round((b.temp + 1.4 * s + this.gauss() * 0.12) * 10) / 10, sbp: Math.round(b.sbp - 14 * s + this.gauss() * 3) };
+    const rec = { t: this.t, v, n: news2(v, OPTS) };
+    this.data.push(rec); if (this.data.length > 96) this.data.shift();
+    const entry = this.check(rec); this.t++; return entry;
+  }
+  check(rec) {
+    const lv = rec.n.level, rank = RANK[lv], prev6 = this.data.length > 12 ? this.data[this.data.length - 13].n.total : null; let e = null;
+    if (rank > this.open) { e = { cls: rank >= 2 ? "high" : "mod", title: `${{ "low-medium": "Single reading out of range", medium: "Urgent review needed", high: "Emergency response" }[lv]}: score ${rec.n.total}` }; this.open = rank; }
+    else if (this.open > 0 && rec.n.total <= 2 && rank === 0) { e = { cls: "low", title: `Back to normal: score ${rec.n.total}` }; this.open = 0; }
+    else if (prev6 !== null && rec.n.total - prev6 >= 3 && !this.alerts.some((a) => a.t > rec.t - 12 && a.trend)) e = { cls: "mod", title: `Worsening trend: score up ${rec.n.total - prev6} in 6 hours`, trend: true };
+    if (e) { e.t = rec.t; e.time = timeLabel(rec.t); e.why = Object.entries(rec.n.pts).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).map(([k, p]) => `${describe(rec.v, k)} (+${p})`); this.alerts.unshift(e); }
+    return e;
+  }
+  get last() { return this.data[this.data.length - 1]; }
+}
+
+// ---- the ward: ten real test patients, each with a monitoring scenario ----
+const sorted = M.test.slice().sort((a, b) => b.p - a.p);
+const pickAt = [0.02, 0.08, 0.16, 0.24, 0.32, 0.42, 0.55, 0.68, 0.82, 0.95].map((f) => Math.floor(f * (sorted.length - 1)));
+const PLAN = [["sudden", 14], ["slow", 66], ["recover", 40], ["stable", 30], ["slow", 34], ["sudden", 4], ["stable", 52], ["recover", 8], ["stable", 20], ["stable", 44]];
+const used = new Set();
+const ward = pickAt.map((i, k) => {
+  while (used.has(i)) i++; used.add(i);
+  const t = sorted[i], [scen, t0] = PLAN[k], seed = 1009 + k * 7919;
+  const sim = new Sim(scen, seed); for (let j = 0; j < t0; j++) sim.next();
+  return { bed: k + 1, id: "PG-" + (t.gender ? 1 : 2) + String(t.age).padStart(2, "0") + t.smoking, gender: t.gender, age: t.age, smoke: t.smoking, risk: prob([t.gender, t.age, t.smoking]), scen, seed, sim, flash: false };
+});
+const feed = [];
+ward.forEach((p) => p.sim.alerts.slice(0, 3).forEach((a) => feed.push({ p, a, order: -a.t })));
+feed.sort((x, y) => x.order - y.order);
+
+// ---- state ----
+const state = { filter: "all", search: "", sort: "priority", timer: null };
+const linkOf = (p) => `patient.html?age=${p.age}&gender=${p.gender}&smoke=${p.smoke}&scen=${p.scen}&seed=${p.seed}&t=${p.sim.t}&bed=${p.bed}#monitor`;
+const priority = (p) => RANK[p.sim.last.n.level] * 100 + p.sim.last.n.total * 5 + p.risk * 4;
+
+function greet() {
+  const h = new Date().getHours(), part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  $("greet").textContent = `${part}, ${PG.user ? PG.user.name : ""}`.replace(/, $/, "");
+  $("sub").textContent = `${ward.length} patients monitored at home. A new reading for each patient arrives every 30 minutes; this demo plays one every few seconds.`;
+}
+const KPI = [
+  { k: "urgent", label: "need urgent review now", c: "--high", t: "--high-soft", test: (p) => RANK[p.sim.last.n.level] >= 2,
+    icon: '<path d="M17 4l14 26H3z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 13v8M17 25v1" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' },
+  { k: "check", label: "with one reading out of range", c: "--mod", t: "--mod-soft", test: (p) => p.sim.last.n.level === "low-medium",
+    icon: '<circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 10v8l5 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>' },
+  { k: "stable", label: "stable", c: "--low", t: "--low-soft", test: (p) => p.sim.last.n.level === "low",
+    icon: '<circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 17l4 4 8-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { k: "risk", label: "with high baseline COPD risk", c: "--d-risk", t: "--d-risk-tint", test: (p) => p.risk >= 0.5,
+    icon: '<path d="M17 4v26M4 17h26" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>' },
+];
+function renderKpis() {
+  if (!$("kpis").children.length) {
+    $("kpis").innerHTML = KPI.map((k) => `<button class="kpi" data-k="${k.k}" aria-pressed="false" style="--c:var(${k.c});--t:var(${k.t})"><div><b>0</b><span>${k.label}</span></div><svg viewBox="0 0 34 34" style="color:var(${k.c})" aria-hidden="true">${k.icon}</svg></button>`).join("");
+    $("kpis").addEventListener("click", (e) => { const b = e.target.closest(".kpi"); if (!b) return; state.filter = state.filter === b.dataset.k ? "all" : b.dataset.k; renderAll(); });
+  }
+  for (const k of KPI) { const b = $("kpis").querySelector(`[data-k="${k.k}"]`); b.querySelector("b").textContent = ward.filter(k.test).length; b.setAttribute("aria-pressed", state.filter === k.k); }
+}
+function spark(p) {
+  const d = p.sim.data.slice(-24), W = 118, H = 34, X = (i) => 2 + i / 23 * (W - 4), Y = (v) => H - 3 - Math.min(12, v) / 12 * (H - 6);
+  const pts = d.map((r, i) => `${i ? "L" : "M"}${X(i + 24 - d.length).toFixed(1)} ${Y(r.n.total).toFixed(1)}`).join("");
+  const col = LV[p.sim.last.n.level][2];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-label="Warning score over the last 12 hours"><rect x="0" y="${Y(4)}" width="${W}" height="${Y(0) - Y(4)}" fill="${C["low-soft"]}"/><path d="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(23)}" cy="${Y(p.sim.last.n.total)}" r="3.2" fill="${col}"/></svg>`;
+}
+function renderRows() {
+  let list = ward.slice();
+  const k = KPI.find((x) => x.k === state.filter); if (k) list = list.filter(k.test);
+  const s = state.search.trim().toLowerCase();
+  if (s) list = list.filter((p) => p.id.toLowerCase().includes(s) || ("bed " + p.bed).includes(s) || String(p.bed) === s);
+  list.sort(state.sort === "bed" ? (a, b) => a.bed - b.bed : state.sort === "risk" ? (a, b) => b.risk - a.risk : (a, b) => priority(b) - priority(a));
+  $("boardTitle").textContent = k ? `Patients ${k.label}` : "All patients";
+  if (!list.length) { $("rows").innerHTML = `<p class="empty">No patients match. Clear the search or click the highlighted tile again to show everyone.</p>`; return; }
+  $("rows").innerHTML = list.map((p) => {
+    const r = p.sim.last, lv = LV[r.n.level], rc = p.risk >= 0.5 ? C.high : p.risk >= 0.25 ? C.mod : C.low;
+    const bad = (key) => (r.n.pts[key] || 0) >= 2 ? "bad" : "";
+    return `<a class="row${p.flash ? " flash" : ""}" href="${linkOf(p)}" aria-label="Open bed ${p.bed}, ${p.id}">
+      <span class="stripe" style="background:${lv[2]}"></span>
+      <span class="bed"><b>Home bed ${String(p.bed).padStart(2, "0")}</b><span>${p.id}</span></span>
+      <span class="who">${SEX[p.gender]}, ${p.age}<small>${SMOKE[p.smoke]}</small></span>
+      <span class="risk"><span class="riskv" style="color:${rc}">${pct(p.risk)}</span><span class="riskbar"><i style="width:${p.risk * 100}%;background:${rc}"></i></span></span>
+      <span class="news newsc"><b style="color:${lv[2]}">${r.n.total}</b><span class="chip ${lv[1]}">${lv[0]}</span></span>
+      <span class="vit"><span>SpO2<b class="${bad("spo2")}">${r.v.spo2}%</b></span><span>Breaths<b class="${bad("rr")}">${r.v.rr}</b></span><span>Heart<b class="${bad("hr")}">${r.v.hr}</b></span><span>Temp<b class="${bad("temp")}">${r.v.temp.toFixed(1)}</b></span></span>
+      ${spark(p)}
+      <span class="open" aria-hidden="true">&#8250;</span></a>`;
+  }).join("");
+  ward.forEach((p) => p.flash = false);
+}
+function renderMatrix() {
+  const svg = $("matrix"); svg.innerHTML = ""; const L = 34, R = 330, T = 10, B = 208, X = (p) => L + 12 + p * (R - L - 24), Y = (n) => B - 12 - Math.min(12, n) / 12 * (B - T - 24);
+  el("rect", { x: L, y: T, width: R - L, height: B - T, fill: "#F6FAFC" }, svg);
+  el("rect", { x: X(0.5), y: T, width: R - X(0.5), height: Y(5) - T, fill: C["high-soft"] }, svg);
+  el("rect", { x: L, y: T, width: X(0.5) - L, height: Y(5) - T, fill: C["mod-soft"] }, svg);
+  el("rect", { x: X(0.5), y: Y(5), width: R - X(0.5), height: B - Y(5), fill: C["d-risk-tint"] }, svg);
+  for (const n of [0, 3, 5, 7, 12]) { el("line", { x1: L, x2: R, y1: Y(n), y2: Y(n), stroke: "#fff" }, svg); el("text", { x: L - 6, y: Y(n) + 4, "text-anchor": "end", "font-size": 11, fill: C["ink-3"] }, svg).textContent = n; }
+  for (const p of [0, 0.5, 1]) el("text", { x: X(p), y: B + 15, "text-anchor": "middle", "font-size": 11, fill: C["ink-3"] }, svg).textContent = pct(p);
+  el("text", { x: (L + R) / 2, y: B + 31, "text-anchor": "middle", "font-size": 12, fill: C["ink-2"] }, svg).textContent = "Baseline COPD risk";
+  el("text", { x: 10, y: (T + B) / 2, "text-anchor": "middle", "font-size": 12, fill: C["ink-2"], transform: `rotate(-90 10 ${(T + B) / 2})` }, svg).textContent = "Warning score now";
+  el("text", { x: R - 6, y: T + 15, "text-anchor": "end", "font-size": 11.5, "font-weight": 800, fill: C.high }, svg).textContent = "see first";
+  el("text", { x: L + 6, y: T + 15, "font-size": 11.5, "font-weight": 800, fill: C.mod }, svg).textContent = "unwell now";
+  const seen = {};
+  for (const p of ward) {
+    const r = p.sim.last, key = Math.round(p.risk * 14) + ":" + r.n.total; seen[key] = (seen[key] || 0) + 1;
+    const cx = X(p.risk) + (seen[key] - 1) * 14, cy = Y(r.n.total);
+    const g = el("g", { class: "dot", tabindex: 0, role: "link", "aria-label": `Bed ${p.bed}` }, svg);
+    el("circle", { cx, cy, r: 9, fill: LV[r.n.level][2], stroke: "#fff", "stroke-width": 2 }, g);
+    el("text", { x: cx, y: cy + 3.5, "text-anchor": "middle", "font-size": 10, "font-weight": 800, fill: "#fff", "pointer-events": "none" }, g).textContent = p.bed;
+    hover(g, () => `<b>Home bed ${p.bed}</b> · ${p.id}<br>${SEX[p.gender]}, ${p.age}, ${SMOKE[p.smoke]}<br>Warning score ${r.n.total} · COPD risk ${pct(p.risk)}<br><i>Click to open</i>`);
+    const go = () => location.href = linkOf(p);
+    g.addEventListener("click", go); g.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  }
+}
+function renderLevels() {
+  const order = ["low", "low-medium", "medium", "high"], n = {}; order.forEach((l) => n[l] = ward.filter((p) => p.sim.last.n.level === l).length);
+  $("levels").innerHTML = order.map((l) => `<span style="flex-grow:${n[l]};background:${LV[l][2]}" title="${LV[l][0]}: ${n[l]}">${n[l] || ""}</span>`).join("");
+}
+function renderFeed(fresh) {
+  const col = { high: "var(--high)", mod: "var(--mod-fill)", low: "var(--low)" };
+  $("feed").innerHTML = feed.slice(0, 30).map((f, i) => `<li class="${i === 0 && fresh ? "new" : ""}" style="--c:${col[f.a.cls]}" data-bed="${f.p.bed}"><div><b>Bed ${f.p.bed} · ${f.a.title}</b><time>${f.a.time}</time>${f.a.why.length ? `<br><span style="color:var(--ink-2)">${f.a.why.slice(0, 3).join(", ")}</span>` : ""}</div></li>`).join("") || `<li style="--c:var(--rule)">No alerts yet.</li>`;
+}
+$("feed").addEventListener("click", (e) => { const li = e.target.closest("li[data-bed]"); if (li) location.href = linkOf(ward[+li.dataset.bed - 1]); });
+function tick() {
+  let fresh = false;
+  for (const p of ward) { const e = p.sim.next(); if (e) { feed.unshift({ p, a: e }); fresh = true; if (e.cls !== "low") p.flash = true; } }
+  renderAll(fresh);
+}
+function renderAll(fresh) { renderKpis(); renderRows(); renderMatrix(); renderLevels(); renderFeed(fresh); }
+function setPlaying(on) {
+  clearInterval(state.timer); state.timer = on ? setInterval(tick, +$("speed").value) : null;
+  $("play").textContent = on ? "Pause" : "Play"; $("live").classList.toggle("paused", !on); $("liveTxt").textContent = on ? "LIVE" : "PAUSED";
+}
+$("play").onclick = () => setPlaying(!state.timer);
+$("speed").onchange = () => { if (state.timer) setPlaying(true); };
+$("search").addEventListener("input", (e) => { state.search = e.target.value; renderRows(); });
+$("sort").addEventListener("change", (e) => { state.sort = e.target.value; renderRows(); });
+function clock() { const d = new Date(); $("clock").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+greet(); clock(); setInterval(clock, 15000);
+renderAll(false);
+setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+</script>
+</body>
+</html>
